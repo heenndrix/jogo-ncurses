@@ -1,1 +1,29 @@
+#ifndef JOGO_H
+#define JOGO_H
 
+/* Limites do mapa */
+#define MIN_LINHAS   6
+#define MIN_COLUNAS  8
+#define MAX_LINHAS  20
+#define MAX_COLUNAS 40
+#define TAM_MSG     80
+
+#define LINHAS_AVISO   2
+#define LARGURA_AVISO 30
+
+/* Dados lidos do arquivo de mapa */
+typedef struct {
+    char mapa[MAX_LINHAS][MAX_COLUNAS];
+    int linhas, colunas;
+    int linhaJ, colunaJ;          //posicao inicial do jogador
+    int energia;
+    int minimoCristais;
+    char mensagem[TAM_MSG];       // mensagem de erro
+} Jogo;
+
+// funcoes para carregar mapa.c
+int carregarMapa(const char *nomeArquivo, Jogo *j);
+int telaCabe(const Jogo *j);
+void desenharMapa(const Jogo *j);
+
+#endif
