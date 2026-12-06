@@ -26,4 +26,9 @@ int carregarMapa(const char *nomeArquivo, Jogo *j);
 int telaCabe(const Jogo *j);
 void desenharMapa(const Jogo *j);
 
+//funcoes pro jogador
+
+int movimentoValido(const Jogo *j, int novaLinha, int novaColuna);
+int moverJogador(Jogo *j, int tecla);
+
 #endif

@@ -6,10 +6,13 @@
 
 int main(void) {
     Jogo jogo;
+    int tecla = 0;
 
     initscr();
     cbreak();
     noecho();
+    keypad(stdscr, TRUE);
+    curs_set(0);
 
     if (!carregarMapa(ARQUIVO_MAPA, &jogo)) {
         endwin();
@@ -22,9 +25,13 @@ int main(void) {
         return 1;
     }
 
-    desenharMapa(&jogo);
-    getch();// remover quando fazer o jogador
-    //espera uma tecla antes de fechar
+    do {
+
+        desenharMapa(&jogo);
+        tecla = getch();
+        moverJogador(&jogo, tecla);
+
+    } while(tecla != 'q' && tecla != 'Q');
 
     endwin();
     return 0;

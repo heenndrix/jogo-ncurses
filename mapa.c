@@ -65,6 +65,6 @@ void desenharMapa(const Jogo *j) {
         }
     }
     mvaddch(j->linhaJ, j->colunaJ, 'P');
-    mvprintw(j->linhas + 1, 0, "Pressione uma tecla para sair.");
+    mvprintw(j->linhas + 1, 0, "Pressione 'Q' para sair.");
     refresh();
 }
