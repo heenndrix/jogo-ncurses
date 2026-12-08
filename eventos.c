@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include <ncurses.h>
 #include <string.h>
+#include <stdlib.h>
 
 int mostrarFimDeJogo(const Jogo *j, int resultado){
     int tecla = 0;
@@ -49,7 +50,70 @@ void processarCasa(Jogo *j){
             j->mapa[j->linhaJ][j->colunaJ] = '.'; //amanha vou fazer resto dos casos e condicao de vitoria
         break;
 
+        case 'R':
+            j->energia = j->energia + 5;
+            strcpy(j->mensagem, "Ufa! Mais 5 de energia!");
+            j->mapa[j->linhaJ][j->colunaJ] = '.';
+        break;
+
+        case 'A':
+            j->energia = j->energia - 3;
+            if(j->energia < 0){
+                j->energia = 0;
+            }
+            strcpy(j->mensagem, "Armadilha! Menos 3 de energia.");
+            j->mapa[j->linhaJ][j->colunaJ] = '.';
+        break;
+
+        case 'E': {
+            int sorteio = rand() % 3;
+            switch(sorteio){
+                case 0:
+                    j->cristais++;
+                    strcpy(j->mensagem, "Evento! Mais um cristal!");
+                break;
+                case 1:
+                    if(j->cristais > 0){
+                        j->cristais--;
+                        strcpy(j->mensagem, "Evento! Menos um cristal!");
+                    } else{
+                        strcpy(j->mensagem, "Evento! Nada aconteceu!");
+                    }
+                break;
+                case 2:
+                    if(j->minimoCristais > 1){
+                        j->minimoCristais--;
+                        strcpy(j->mensagem, "Evento! Menos um cristal exigido!");
+                    } else{
+                        strcpy(j->mensagem, "Evento! Nada aconteceu!");
+                    }
+                break;
+            }
+            j->mapa[j->linhaJ][j->colunaJ] = '.';
+        break;
+        }
+
         default:
         break;
         }
+}
+
+int chegouNaSaida(const Jogo *j){
+    return j->mapa[j->linhaJ][j->colunaJ] == 'S'; // retorna 1 se ele ta em S, se nao retorna 0
+}
+
+void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada){
+    int s; //contador
+    //se tem fase, ele mostra concluida essa e conta ate 3
+    for (s = 3; s > 0; s--) {
+        clear();
+        mvprintw(2, 2, "Fase %d concluida!", fase);
+        mvprintw(4, 2, "Resumo: ");
+        mvprintw(5, 2, "Cristais coletados: %d (minimo exigido: %d)", j->cristais, j->minimoCristais);
+        mvprintw(6, 2, "Turnos passados: %d, Energia restante: %d", turnosPassados, energiaPassada);
+        mvprintw(8, 2, "Proxima fase em %d...", s);
+        refresh();
+        napms(1000); //demora 1 segundo
+    }
+    flushinp();
 }

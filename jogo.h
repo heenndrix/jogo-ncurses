@@ -40,5 +40,7 @@ int moverJogador(Jogo *j, int tecla);
 
 int mostrarFimDeJogo(const Jogo *j, int resultado);
 void processarCasa(Jogo *j);
+int chegouNaSaida(const Jogo *j);
+void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada);
 
 #endif
