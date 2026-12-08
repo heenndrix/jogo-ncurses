@@ -3,23 +3,24 @@
 #include <string.h>
 #include "jogo.h"
 
-#define ARQUIVO_MAPA "mapas/mapa1.txt"
-
 int main(void) {
     Jogo jogo;
     int tecla = 0;
     int moveu = 0;
     int resultado = EM_ANDAMENTO;
     int jogarNovamente = 0;
+    int fase = 1;            // numero do mapa atual
+    char arquivo[40];        // nome do arquivo, ex: mapas/mapa1.txt
     initscr();
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
     curs_set(0);
 do{
-    if (!carregarMapa(ARQUIVO_MAPA, &jogo)) {
+    sprintf(arquivo, "mapas/mapa%d.txt", fase);
+    if (!carregarMapa(arquivo, &jogo)) {
         endwin();
-        printf("Erro ao carregar %s: %s.\n", ARQUIVO_MAPA, jogo.mensagem);
+        printf("Erro ao carregar %s: %s.\n", arquivo, jogo.mensagem);
         return 1;
     }
     if (!telaCabe(&jogo)) {
@@ -31,7 +32,7 @@ do{
     jogo.cristais = 0;
     jogo.turnos = 0;
     jogo.mensagem[0] = '\0';
-    resultado = EM_ANDAMENTO; //redefinição de variaveis para início de jogo
+    resultado = EM_ANDAMENTO; //redefiniï¿½ï¿½o de variaveis para inï¿½cio de jogo
 
     do {
 
@@ -48,7 +49,19 @@ do{
             jogo.turnos++;
             processarCasa(&jogo); //processa a casa que o jogador caiu (moverjogador atualiza pra onde ele foi)
 
-                if(jogo.energia <= 0){
+            // pegou todos os cristais: tenta carregar o proximo mapa
+            if (jogo.cristais >= jogo.minimoCristais) {
+                sprintf(arquivo, "mapas/mapa%d.txt", fase + 1);
+                if (carregarMapa(arquivo, &jogo)) {
+                    fase++;
+                    jogo.cristais = 0;
+                    sprintf(jogo.mensagem, "Mapa %d carregado!", fase);
+                } else {
+                    resultado = VITORIA; // nao ha proximo mapa: zerou o jogo
+                }
+            }
+
+                if(resultado == EM_ANDAMENTO && jogo.energia <= 0){
                     resultado = DERROTA;
                 }
             }else if (moveu == 0){
@@ -57,8 +70,9 @@ do{
         }
     } while(resultado == EM_ANDAMENTO);
 
-        jogarNovamente = mostrarFimDeJogo(&jogo, resultado); //recebe 0 se não quiser jogar
+        jogarNovamente = mostrarFimDeJogo(&jogo, resultado); //recebe 0 se nï¿½o quiser jogar
 
+    fase = 1; // recomeca pelo primeiro mapa
     } while(jogarNovamente); //enquanto jogar novamente for != 0, ele executa o joggo todo dnv
     endwin();
     return 0;
