@@ -65,6 +65,10 @@ void desenharMapa(const Jogo *j) {
         }
     }
     mvaddch(j->linhaJ, j->colunaJ, 'P');
-    mvprintw(j->linhas + 1, 0, "Pressione 'Q' para sair.");
+    mvprintw(j->linhas + 1, 0, "Setas: mover   Q: sair");
+    mvprintw(j->linhas + 3, 0, "Folego: %d Cristais: %d/%d Turnos: %d", j->energia, j->cristais, j->minimoCristais, j->turnos);
+    mvprintw(j->linhas + 4, 0, "%s", j->mensagem);
+
+
     refresh();
 }

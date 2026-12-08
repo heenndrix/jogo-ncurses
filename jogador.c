@@ -27,7 +27,7 @@ int moverJogador(Jogo *j, int tecla){
                 novaColuna++;
             break;
             default:
-                return 0;
+                return -1;
         }
 
         if(movimentoValido(j, novaLinha, novaColuna) == 1){

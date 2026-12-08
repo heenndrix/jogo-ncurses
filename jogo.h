@@ -8,7 +8,12 @@
 #define MAX_COLUNAS 40
 #define TAM_MSG     80
 
-#define LINHAS_AVISO   2
+#define EM_ANDAMENTO 0
+#define VITORIA      1
+#define DERROTA      2
+#define DESISTENCIA  3
+
+#define LINHAS_AVISO   5
 #define LARGURA_AVISO 30
 
 /* Dados lidos do arquivo de mapa */
@@ -16,9 +21,9 @@ typedef struct {
     char mapa[MAX_LINHAS][MAX_COLUNAS];
     int linhas, colunas;
     int linhaJ, colunaJ;          //posicao inicial do jogador
-    int energia;
+    int energia, cristais, turnos;
     int minimoCristais;
-    char mensagem[TAM_MSG];       // mensagem de erro
+    char mensagem[TAM_MSG];
 } Jogo;
 
 // funcoes para carregar mapa.c
@@ -30,5 +35,10 @@ void desenharMapa(const Jogo *j);
 
 int movimentoValido(const Jogo *j, int novaLinha, int novaColuna);
 int moverJogador(Jogo *j, int tecla);
+
+//funcoes pros eventos
+
+int mostrarFimDeJogo(const Jogo *j, int resultado);
+void processarCasa(Jogo *j);
 
 #endif
