@@ -52,6 +52,10 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
         }
         linha[strcspn(linha, "\r\n")] = '\0'; // remove a tecla enter e coloca o /0
 
+        if ((int)strlen(linha) != novo.colunas) {
+            return falhar(arq, j, "linha do mapa com comprimento diferente do informado"); //comparacao do numero informado no cabecalho com o numero q realmente o bgl tem
+        }
+
 
         for (c = 0; c < novo.colunas; c++) {
             // procura o caractere na lista de simbolos permitidos
