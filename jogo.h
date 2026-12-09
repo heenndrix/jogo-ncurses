@@ -14,7 +14,7 @@
 #define DESISTENCIA  3
 
 #define LINHAS_AVISO   5
-#define LARGURA_AVISO 30
+#define LARGURA_AVISO 45
 
 /* Dados lidos do arquivo de mapa */
 typedef struct {
@@ -41,6 +41,6 @@ int moverJogador(Jogo *j, int tecla);
 int mostrarFimDeJogo(const Jogo *j, int resultado);
 void processarCasa(Jogo *j);
 int chegouNaSaida(const Jogo *j);
-void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada);
+void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada, int minimoPassado);
 
 #endif

@@ -10,6 +10,7 @@ int main(void) {
     int tecla = 0;
     int moveu = 0;
     int turnosPassados = 0;
+    int minimoPassado = 0;
     int energiaPassada = 0; //para fim de estatisticas
     int resultado = EM_ANDAMENTO;
     int jogarNovamente = 0;
@@ -30,9 +31,7 @@ do{
     }
     if (!telaCabe(&jogo)) {
         endwin();
-        printf("Terminal pequeno. Este mapa precisa de pelo menos %d linhas e %d colunas.\n",
-        jogo.linhas + LINHAS_AVISO,
-        (jogo.colunas > LARGURA_AVISO) ? jogo.colunas : LARGURA_AVISO);
+        printf("Terminal pequeno. O jogo precisa de pelo menos 13 linhas e 45 colunas.\n");
         return 1;
     }
 
@@ -76,11 +75,12 @@ do{
 
         turnosPassados = jogo.turnos; //para estatistica, ja que arquivo virou outro jogo nao adianta apenas passar endereco
         energiaPassada = jogo.energia;
+        minimoPassado = jogo.minimoCristais;
 
         sprintf(arquivo, "mapas/mapa%d.txt", fase + 1); // define nome do proximo mapa
 
         if (resultado == VITORIA && carregarMapa(arquivo, &jogo)) {
-            telaTransicao(&jogo, fase, turnosPassados, energiaPassada);   // ganhou e tem proxima fase
+            telaTransicao(&jogo, fase, turnosPassados, energiaPassada, minimoPassado);   // ganhou e tem proxima fase
             fase++;
             jogarNovamente = 1;           // volta pro inicio do loop
         } else {

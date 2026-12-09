@@ -102,14 +102,14 @@ int chegouNaSaida(const Jogo *j){
     return j->mapa[j->linhaJ][j->colunaJ] == 'S'; // retorna 1 se ele ta em S, se nao retorna 0
 }
 
-void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada){
+void telaTransicao(const Jogo *j, int fase, int turnosPassados, int energiaPassada, int minimoPassado){
     int s; //contador
     //se tem fase, ele mostra concluida essa e conta ate 3
     for (s = 3; s > 0; s--) {
         clear();
         mvprintw(2, 2, "Fase %d concluida!", fase);
         mvprintw(4, 2, "Resumo: ");
-        mvprintw(5, 2, "Cristais coletados: %d (minimo exigido: %d)", j->cristais, j->minimoCristais);
+        mvprintw(5, 2, "Cristais coletados: %d (minimo exigido: %d)", j->cristais, minimoPassado);
         mvprintw(6, 2, "Turnos passados: %d, Energia restante: %d", turnosPassados, energiaPassada);
         mvprintw(8, 2, "Proxima fase em %d...", s);
         refresh();
