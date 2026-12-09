@@ -8,16 +8,16 @@ int mostrarFimDeJogo(const Jogo *j, int resultado){
     clear();
     switch(resultado){
         case VITORIA:
-            mvprintw(2, 2, "Parabens! Voce conseguiu escapar!");
+            mvprintw(2, 2, "Voce conseguiu escapar!");
         break;
         case DERROTA:
-            mvprintw(2, 2, "Derrota! Sua energia acabou! Reiniciar?");
+            mvprintw(2, 2, "Sua energia acabou! Reiniciar?");
         break;
         case DESISTENCIA:
-            mvprintw(2, 2, "Que pena! Desistencia! Reiniciar?");
+            mvprintw(2, 2, "Desistencia! Reiniciar?");
         break;
         default:
-            mvprintw(2, 2, "Que pena! Desistencia! Reiniciar?");
+            mvprintw(2, 2, "Desistencia! Reiniciar?");
 
         break;
     }
@@ -27,11 +27,12 @@ int mostrarFimDeJogo(const Jogo *j, int resultado){
     mvprintw(6, 2, "Turnos passados: %d, Energia restante: %d", j->turnos, j->energia);
     mvprintw(8, 2, "[R] Jogar novamente   [Q] Sair");
     refresh();
+
     do {
         tecla = getch();
-    } while (tecla != 'r' && tecla != 'R' && tecla != 'q' && tecla != 'Q');
+    } while (tecla != 'r' && tecla != 'R' && tecla != 'q' && tecla != 'Q'); //loop do resumo para reiniciar ou fechar o jogo
 
-    if (tecla == 'r' || tecla == 'R') {
+    if (tecla == 'r' || tecla == 'R') { //reinicia o jogo
         return 1;
     }
 
@@ -47,7 +48,7 @@ void processarCasa(Jogo *j){
         case 'C':
             j->cristais++;
             strcpy(j->mensagem, "Voce coletou um cristal!");
-            j->mapa[j->linhaJ][j->colunaJ] = '.'; //amanha vou fazer resto dos casos e condicao de vitoria
+            j->mapa[j->linhaJ][j->colunaJ] = '.';
         break;
 
         case 'R':
