@@ -3,18 +3,10 @@
 #include <string.h>
 #include "jogo.h"
 
-// Guarda a mensagem de erro e fecha o arquivo
-static int falhar(FILE *arq, Jogo *j, const char *erro) {
-    strcpy(j->mensagem, erro);
-    fclose(arq);
-    return 0;
-}
-
-// Carrega e valida o mapa, 1 se deu certo e 0 se deu red.
+// Carrega o mapa. Retorna 0 se houver erro (o motivo fica em j->mensagem)
 int carregarMapa(const char *nomeArquivo, Jogo *j) {
-    Jogo novo;                   // so e copiado para j se tudo estiver certo
-    char linha[MAX_COLUNAS + 3]; // colunas + \r + \n + \0
-    int totalP = 0, totalS = 0, totalC = 0;
+    char linha[MAX_COLUNAS + 1]; // colunas + \0
+    int totalP = 0, totalS = 0, totalC = 0; // quantos P, S e C o mapa tem
     int l, c;
     FILE *arq;
 
@@ -24,53 +16,44 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
         return 0;
     }
 
-    // linhas e colunas do mapa
-    if (fgets(linha, sizeof(linha), arq) == NULL || //le a linha inteira
-        sscanf(linha, "%d %d", &novo.linhas, &novo.colunas) != 2) { // retorna quantos numeros leu
-        return falhar(arq, j, "tamanho do mapa invalido");
-    }
-    if (novo.linhas < MIN_LINHAS || novo.linhas > MAX_LINHAS) { //verifica se o tamanho esta entre min e max permitidos
-        return falhar(arq, j, "numero de linhas fora do limite");
-    }
-    if (novo.colunas < MIN_COLUNAS || novo.colunas > MAX_COLUNAS) {
-        return falhar(arq, j, "numero de colunas fora do limite");
+    // le os numeros do inicio do arquivo
+    fscanf(arq, "%d %d", &j->linhas, &j->colunas); //8 linhas e 16 colunas
+    fscanf(arq, "%d %d", &j->energia, &j->minimoCristais); //comeca com 40 de energia e 2 cristais pra vencer
+
+    // confere se os numeros fazem sentido
+    if (j->linhas < MIN_LINHAS || j->linhas > MAX_LINHAS ||
+        j->colunas < MIN_COLUNAS || j->colunas > MAX_COLUNAS ||
+        j->energia <= 0 || j->minimoCristais < 0) {
+        strcpy(j->mensagem, "numeros do inicio do arquivo invalidos");
+        fclose(arq);
+        return 0;
     }
 
-    // energia inicial e minimo de cristais
-    if (fgets(linha, sizeof(linha), arq) == NULL ||
-        sscanf(linha, "%d %d", &novo.energia, &novo.minimoCristais) != 2) {
-        return falhar(arq, j, "energia ou minimo de cristais invalido");
-    }
-    if (novo.energia <= 0 || novo.minimoCristais < 0) {
-        return falhar(arq, j, "energia ou minimo de cristais invalido");
-    }
-
-    // demais linhas: o mapa, uma linha por vez
-    for (l = 0; l < novo.linhas; l++) {
-        if (fgets(linha, sizeof(linha), arq) == NULL) {
-            return falhar(arq, j, "faltam linhas no mapa");
-        }
-        linha[strcspn(linha, "\r\n")] = '\0'; // remove a tecla enter e coloca o /0
-
-        if ((int)strlen(linha) != novo.colunas) {
-            return falhar(arq, j, "linha do mapa com comprimento diferente do informado"); //comparacao do numero informado no cabecalho com o numero q realmente o bgl tem
+    // le o mapa, uma linha por vez
+    for (l = 0; l < j->linhas; l++) {
+        // se faltar linha ou ela tiver o tamanho errado, da erro
+        if (fscanf(arq, "%40s", linha) != 1 || (int)strlen(linha) != j->colunas) {
+            strcpy(j->mensagem, "linha do mapa faltando ou com tamanho errado");
+            fclose(arq);
+            return 0;
         }
 
-
-        for (c = 0; c < novo.colunas; c++) {
-            // procura o caractere na lista de simbolos permitidos
-            if (strchr(".#CRAEPS", linha[c]) == NULL) { //lista dos caracters permitidos
-                return falhar(arq, j, "simbolo desconhecido no mapa");
+        for (c = 0; c < j->colunas; c++) {
+            // strchr procura o simbolo na lista de simbolos permitidos
+            if (strchr(".#CRAEPS", linha[c]) == NULL) {
+                strcpy(j->mensagem, "simbolo desconhecido no mapa");
+                fclose(arq);
+                return 0;
             }
 
-            novo.mapa[l][c] = linha[c]; //Copia o caractere da linha do arquivo para a posição [l][c]
+            j->mapa[l][c] = linha[c];
 
+            // guarda a posicao do P e deixa a casa livre
             if (linha[c] == 'P') {
                 totalP++;
-                // guarda a posicao do P e deixa a casa livre
-                novo.linhaJ = l;
-                novo.colunaJ = c;
-                novo.mapa[l][c] = '.';
+                j->linhaJ = l;
+                j->colunaJ = c;
+                j->mapa[l][c] = '.';
             }
             if (linha[c] == 'S') {
                 totalS++;
@@ -81,26 +64,17 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
         }
     }
 
-    if (totalP != 1) {
-        return falhar(arq, j, "o mapa deve ter exatamente um P");
-    }
-    if (totalS != 1) {
-        return falhar(arq, j, "o mapa deve ter exatamente um S");
-    }
-    if (novo.minimoCristais > totalC) {
-        return falhar(arq, j, "minimo de cristais maior que o total do mapa");
-    }
-
     fclose(arq);
 
-    //copia so os dados do mapa
-    memcpy(j->mapa, novo.mapa, sizeof(j->mapa));  // copia a matriz toda
-    j->linhas = novo.linhas;
-    j->colunas = novo.colunas;
-    j->linhaJ = novo.linhaJ;
-    j->colunaJ = novo.colunaJ;
-    j->energia = novo.energia;
-    j->minimoCristais = novo.minimoCristais;
+    // so da para conferir depois de ler o mapa inteiro
+    if (totalP != 1 || totalS != 1) {
+        strcpy(j->mensagem, "o mapa deve ter exatamente um P e um S");
+        return 0;
+    }
+    if (j->minimoCristais > totalC) {
+        strcpy(j->mensagem, "minimo de cristais maior que o total do mapa");
+        return 0;
+    }
     return 1;
 }
 
